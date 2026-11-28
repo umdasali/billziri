@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Status-bar glyph: the "B" monogram, white on transparent as Android requires. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="48" android:viewportHeight="48">
+    <group android:translateX="-31" android:translateY="-29">
+        <path
+            android:pathData="M43,38 V70 M43,38 H55 A8.5,8.5 0 0 1 55,55 H43 M43,55 H57.5 A7.5,7.5 0 0 1 57.5,70 H43"
+            android:strokeWidth="8" android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round" android:strokeLineJoin="round" />
+    </group>
+</vector>

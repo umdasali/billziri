@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Same construction as the Ziri Browser icon: frosted ring, bold rounded monogram, highlight dot.
+         Everything stays inside the 66dp adaptive-icon safe zone. -->
+    <path
+        android:pathData="M24,54 a30,30 0 1,0 60,0 a30,30 0 1,0 -60,0"
+        android:strokeWidth="2.5"
+        android:strokeColor="#66FFFFFF"
+        android:strokeLineCap="round" />
+    <!-- Bold rounded "B". -->
+    <path
+        android:pathData="M43,38 V70 M43,38 H55 A8.5,8.5 0 0 1 55,55 H43 M43,55 H57.5 A7.5,7.5 0 0 1 57.5,70 H43"
+        android:strokeWidth="8"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M69.5,31 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0" />
+</vector>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark system theme: the window behind the app must be dark too, or it flashes white while loading. -->
+    <style name="Theme.BillZiri" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#FF0F1320</item>
+    </style>
+</resources>

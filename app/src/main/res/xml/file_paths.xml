@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Generated invoice PDFs; cache is cleared by the system when space is low. -->
+    <cache-path name="invoices" path="invoices/" />
+</paths>
