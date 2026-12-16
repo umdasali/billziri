@@ -61,7 +61,6 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.time.LocalDate
 import java.time.format.TextStyle
-import java.util.Locale
 
 private enum class ReportTab(val label: String) { Gst("GST summary"), Customers("By customer"), Profit("Profit") }
 
@@ -129,7 +128,7 @@ fun ReportsScreen(invoices: List<InvoiceEntity>, expenses: List<com.billziri.dat
                         val file = withContext(Dispatchers.IO) {
                             val dir = File(context.cacheDir, "invoices").apply { mkdirs() }
                             File(dir, "billziri-invoices-${financialYearLabel(year).replace(' ', '-')}.csv")
-                                .also { it.writeText("﻿" + invoiceRegisterCsv(yearInvoices)) } // BOM so Excel reads UTF-8 customer names correctly
+                                .also { it.writeText("\uFEFF" + invoiceRegisterCsv(yearInvoices)) } // BOM so Excel reads UTF-8 customer names correctly
                         }
                         InvoicePdfActions.shareFile(context, file, "text/csv", "BillZiri invoices ${financialYearLabel(year)}", "Share report")
                     } finally {
@@ -196,7 +195,7 @@ private fun GstSummary(months: List<MonthRow>, total: ReportSummary) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(
-                            "${m.month.month.getDisplayName(TextStyle.FULL, Locale.getDefault())} ${m.month.year}",
+                            "${m.month.month.getDisplayName(TextStyle.FULL, androidx.compose.ui.text.intl.Locale.current.platformLocale)} ${m.month.year}",
                             style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface,
                         )
                         Text("${m.count} invoice${if (m.count == 1) "" else "s"}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.billZiri.textSecondary)
@@ -309,7 +308,7 @@ private fun ProfitView(yearInvoices: List<InvoiceEntity>, yearExpenses: List<com
                 Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            "${r.month.month.getDisplayName(TextStyle.FULL, Locale.getDefault())} ${r.month.year}",
+                            "${r.month.month.getDisplayName(TextStyle.FULL, androidx.compose.ui.text.intl.Locale.current.platformLocale)} ${r.month.year}",
                             Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface,
                         )
                         Text(

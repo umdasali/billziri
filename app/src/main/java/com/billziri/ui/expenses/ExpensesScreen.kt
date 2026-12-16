@@ -73,7 +73,6 @@ import java.time.YearMonth
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
-import java.util.Locale
 
 private const val NONE = -1L
 private const val NEW = 0L
@@ -122,7 +121,7 @@ fun ExpensesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, vm: Expens
                     Column {
                         Row(Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
                             Text(
-                                "${month.month.getDisplayName(TextStyle.FULL, Locale.getDefault())} ${month.year}",
+                                "${month.month.getDisplayName(TextStyle.FULL, androidx.compose.ui.text.intl.Locale.current.platformLocale)} ${month.year}",
                                 Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.billZiri.textSecondary,
                             )
                             Text(formatPaise(list.sumOf { it.amountPaise }), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.billZiri.textSecondary)
