@@ -216,6 +216,8 @@ class InvoiceViewModel(app: Application) : AndroidViewModel(app) {
     fun begin(invoiceId: Long?) {
         if (invoiceId == null) {
             if (editingId != null) viewModelScope.launch { resetDraft() }
+            // The number is only a suggestion; recompute it so a deletion elsewhere can't leave a stale one.
+            else viewModelScope.launch { number = repo.nextInvoiceNumber() }
             return
         }
         if (editingId == invoiceId) return
@@ -239,7 +241,25 @@ class InvoiceViewModel(app: Application) : AndroidViewModel(app) {
             notes = inv.notes
             terms = inv.terms
             editingId = invoiceId
+            loadedSignature = signature()
         }
+    }
+
+    /** What the form held when an existing invoice was loaded, to tell whether it has been changed. */
+    private var loadedSignature = ""
+
+    private fun signature(): String = listOf(
+        client?.id, client?.name, invoiceDate, dueDate, pricesIncludeGst, discountText, discountMode, shippingText, shippingGstText, notes, terms,
+        items.map { listOf(it.name, it.hsnSac, it.quantity, it.unitPricePaise, it.gstRateBp, it.discountPaise) },
+    ).toString()
+
+    /** True when leaving now would lose something: a half-filled new invoice, or edits to an existing one. */
+    val hasUnsavedChanges: Boolean
+        get() = if (editingId != null) signature() != loadedSignature else client != null || items.isNotEmpty()
+
+    /** Clears the form without saving (used by the "Discard" choice). */
+    fun discardAll() {
+        viewModelScope.launch { resetDraft() }
     }
 
     /** Throws away a half-finished edit of an existing invoice (a new-invoice draft is kept). */
@@ -268,7 +288,8 @@ class InvoiceViewModel(app: Application) : AndroidViewModel(app) {
                     repo.updateInvoice(editId, new)
                     editId
                 } else {
-                    repo.saveInvoice(new)
+                    // Re-read the next number now so a stale suggestion can never skip or duplicate one.
+                    repo.saveInvoice(new.copy(number = repo.nextInvoiceNumber()))
                 }
                 resetDraft()
                 onSaved(id)

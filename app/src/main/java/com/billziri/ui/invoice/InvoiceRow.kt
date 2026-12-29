@@ -18,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.billziri.data.InvoiceEntity
 import com.billziri.ui.components.Avatar
@@ -52,9 +53,9 @@ fun InvoiceRow(invoice: InvoiceEntity, today: LocalDate, onClick: () -> Unit, mo
         Avatar(invoice.customerName, size = 40.dp)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(invoice.customerName, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
+            Text(invoice.customerName, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.height(2.dp))
-            Text("${invoice.number} · Due ${invoice.dueDate.format(DueFmt)}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.billZiri.textSecondary, maxLines = 1)
+            Text("${invoice.number} · Due ${invoice.dueDate.format(DueFmt)}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.billZiri.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
         Spacer(Modifier.width(8.dp))
         Column(horizontalAlignment = Alignment.End) {

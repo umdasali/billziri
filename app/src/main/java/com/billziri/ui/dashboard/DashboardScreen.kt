@@ -59,6 +59,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.billziri.data.InvoiceEntity
+import com.billziri.ui.components.LimitFontScale
 import com.billziri.ui.components.ChartColors
 import com.billziri.ui.components.HeaderTile
 import com.billziri.ui.components.HeroSurface
@@ -175,11 +176,13 @@ private fun HeroCard(stats: DashboardStats, period: IncomePeriod, onPeriodChange
                 PeriodToggle(period, onPeriodChange)
             }
             Spacer(Modifier.height(10.dp))
-            IncomeChart(
-                labels = stats.buckets.map { it.label },
-                valuesPaise = stats.buckets.map { it.totalPaise },
-                colors = ChartColors.onGradient(),
-            )
+            LimitFontScale(1.15f) {
+                IncomeChart(
+                    labels = stats.buckets.map { it.label },
+                    valuesPaise = stats.buckets.map { it.totalPaise },
+                    colors = ChartColors.onGradient(),
+                )
+            }
             if (stats.totalCount == 0) {
                 Text(
                     "Create your first invoice to see your income here.",
@@ -193,8 +196,8 @@ private fun HeroCard(stats: DashboardStats, period: IncomePeriod, onPeriodChange
 
 /** Two-option pill whose white thumb glides between the options. */
 @Composable
-private fun PeriodToggle(selected: IncomePeriod, onChange: (IncomePeriod) -> Unit) {
-    val optionWidth = 68.dp
+private fun PeriodToggle(selected: IncomePeriod, onChange: (IncomePeriod) -> Unit) = LimitFontScale(1.15f) {
+    val optionWidth = 76.dp
     val thumbX by animateDpAsState(optionWidth * selected.ordinal, tween(280, easing = FastOutSlowInEasing), label = "thumb")
     Box(Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.2f)).padding(3.dp)) {
         Box(
@@ -225,14 +228,14 @@ private fun QuickActions(onInvoices: () -> Unit, onCustomers: () -> Unit, onItem
 }
 
 @Composable
-private fun QuickAction(label: String, icon: ImageVector, fg: Color, tile: Color, onClick: () -> Unit) {
+private fun QuickAction(label: String, icon: ImageVector, fg: Color, tile: Color, onClick: () -> Unit) = LimitFontScale(1.2f) {
     Column(Modifier.widthIn(min = 72.dp).bounceClick(onClick), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
             Modifier.size(60.dp).panel(RoundedCornerShape(20.dp), tint = tile, elevation = 8.dp),
             contentAlignment = Alignment.Center,
         ) { Icon(icon, label, Modifier.size(26.dp), tint = fg) }
         Spacer(Modifier.height(8.dp))
-        Text(label, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold), color = MaterialTheme.colorScheme.onBackground, maxLines = 1, softWrap = false)
+        Text(label, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold), color = MaterialTheme.colorScheme.onBackground, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -284,7 +287,7 @@ private fun StatTile(
     label: String, value: String, sub: String,
     modifier: Modifier = Modifier,
     trailing: (@Composable () -> Unit)? = null,
-) {
+) = LimitFontScale(1.15f) {
     Box(modifier.gradientPanel(RoundedCornerShape(Radius.Card), brush, elevation = 12.dp, glow = glow).padding(16.dp)) {
         Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -292,7 +295,7 @@ private fun StatTile(
                     Icon(icon, null, Modifier.size(17.dp), tint = Color.White)
                 }
                 Spacer(Modifier.width(8.dp))
-                Text(label, Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, color = Color.White.copy(alpha = 0.92f), maxLines = 1)
+                Text(label, Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, color = Color.White.copy(alpha = 0.92f), maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             Spacer(Modifier.height(14.dp))
             Text(

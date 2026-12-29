@@ -23,6 +23,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -71,12 +72,12 @@ fun InvoicesScreen(
 
         SearchField(query, onQueryChange, "Search number, customer, amount")
         Spacer(Modifier.height(10.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             InvoiceFilter.entries.forEach { f ->
                 FilterChip(
                     selected = f == filter,
                     onClick = { onFilterChange(f) },
-                    label = { Text("${f.label} ${counts[f] ?: 0}") },
+                    label = { Text("${f.label} ${counts[f] ?: 0}", maxLines = 1, softWrap = false) },
                 )
             }
         }

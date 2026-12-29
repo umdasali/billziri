@@ -100,6 +100,31 @@ fun CreateInvoiceScreen(
         onDispose { if (activity?.isChangingConfigurations != true) vm.discardEdit() }
     }
 
+    // Leaving with unsaved work asks first; a new invoice can also be kept as a draft.
+    var confirmLeave by remember { mutableStateOf(false) }
+    val requestBack: () -> Unit = { if (vm.hasUnsavedChanges) confirmLeave = true else onBack() }
+    androidx.activity.compose.BackHandler(enabled = vm.hasUnsavedChanges) { confirmLeave = true }
+    if (confirmLeave) {
+        val isEdit = vm.editingId != null
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { confirmLeave = false },
+            title = { Text(if (isEdit) "Discard your changes?" else "Leave this invoice?") },
+            text = {
+                Text(
+                    if (isEdit) "Your edits to this invoice haven't been saved."
+                    else "It hasn't been saved yet. Keep it as a draft to carry on later, or discard it.",
+                )
+            },
+            confirmButton = {
+                Row {
+                    if (!isEdit) TextButton({ confirmLeave = false; onBack() }) { Text("Keep draft") }
+                    TextButton({ confirmLeave = false; vm.discardAll(); onBack() }) { Text("Discard") }
+                }
+            },
+            dismissButton = { TextButton({ confirmLeave = false }) { Text("Keep editing") } },
+        )
+    }
+
     fun preview() {
         scope.launch {
             val doc = vm.previewDocument()
@@ -123,7 +148,7 @@ fun CreateInvoiceScreen(
             .verticalScroll(rememberScrollState())
             .screenPadding(bottom = 24.dp),
     ) {
-        ScreenHeader(if (editing) "Edit Invoice" else "Create Invoice", onBack, trailing = { HeaderTile(Icons.Default.Search, "Preview PDF", { preview() }) })
+        ScreenHeader(if (editing) "Edit Invoice" else "Create Invoice", requestBack, trailing = { HeaderTile(Icons.Default.Search, "Preview PDF", { preview() }) })
         Spacer(Modifier.height(20.dp))
 
         // Free plan: say how many invoices are left before the limit bites, and link to the plans.
@@ -296,7 +321,7 @@ fun CreateInvoiceScreen(
 
         Spacer(Modifier.height(20.dp))
         Row(Modifier.fillMaxWidth()) {
-            SubtleButton("Cancel", onBack, Modifier.weight(1f))
+            SubtleButton("Cancel", requestBack, Modifier.weight(1f))
             Spacer(Modifier.width(Spacing.CardGap))
             GradientButton(if (vm.saving) "Saving…" else if (editing) "Save changes" else "Save", { vm.save(onSaved) }, Modifier.weight(1f), enabled = vm.canSend)
         }
@@ -428,7 +453,7 @@ private fun ItemDialog(
                     Text("Or enter manually", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.billZiri.textSecondary)
                 }
                 FormField(name, { name = it }, "Name *", capitalization = KeyboardCapitalization.Sentences)
-                FormField(hsn, { hsn = it.filter(Char::isLetterOrDigit).take(8) }, "HSN / SAC (optional)", keyboard = KeyboardType.Number)
+                FormField(hsn, { hsn = it.filter(Char::isDigit).take(8) }, "HSN / SAC (optional)", keyboard = KeyboardType.Number)
                 FormRow {
                     FormField(qty, { qty = it }, "Quantity *", Modifier.weight(1f), isError = q == null, keyboard = KeyboardType.Decimal)
                     FormField(price, { price = it }, "Price *", Modifier.weight(1f), isError = price.isNotEmpty() && p == null, keyboard = KeyboardType.Decimal, prefix = "₹")
