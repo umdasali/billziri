@@ -174,22 +174,12 @@ fun SegmentedToggle(options: List<String>, selected: Int, onSelect: (Int) -> Uni
 
 @Composable
 fun StatePickerDialog(selected: String, onDismiss: () -> Unit, onPick: (String) -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Select state") },
-        text = {
-            LazyColumn(Modifier.height(360.dp)) {
-                items(GstStates.all) { (code, name) ->
-                    Text(
-                        "$code · $name",
-                        Modifier.fillMaxWidth().clickable { onPick(code) }.padding(vertical = 12.dp),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = if (code == selected) BrandBlue else MaterialTheme.colorScheme.onSurface,
-                    )
-                }
-            }
-        },
-        confirmButton = {},
-        dismissButton = { TextButton(onDismiss) { Text("Close") } },
+    SearchPickerDialog(
+        title = "Select state",
+        searchHint = "Search state or code",
+        items = GstStates.all.map { (code, name) -> PickerItem(code, name, badge = code) },
+        selectedId = selected,
+        onDismiss = onDismiss,
+        onPick = { onPick(it.id) },
     )
 }

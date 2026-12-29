@@ -76,8 +76,15 @@ class MainActivity : ComponentActivity() {
             }
             BillZiriTheme(darkTheme = dark) {
                 // The app stays composed underneath, so unlocking returns to exactly where the person was.
+                var showTour by androidx.compose.runtime.remember {
+                    androidx.compose.runtime.mutableStateOf(com.billziri.ui.onboarding.OnboardingState.shouldShow(applicationContext))
+                }
                 Box(Modifier.fillMaxSize()) {
                     AppShell(overdueRequest)
+                    if (showTour) com.billziri.ui.onboarding.OnboardingScreen({
+                        com.billziri.ui.onboarding.OnboardingState.markSeen(applicationContext)
+                        showTour = false
+                    })
                     if (AppLock.locked) LockScreen()
                 }
             }

@@ -1,6 +1,8 @@
 package com.billziri.ui.invoice
 
 import com.billziri.ui.components.Avatar
+import com.billziri.ui.components.PickerItem
+import com.billziri.ui.components.SearchPickerDialog
 import com.billziri.ui.components.HeaderTile
 import com.billziri.ui.components.ScreenHeader
 import com.billziri.ui.components.screenPadding
@@ -419,6 +421,7 @@ private fun ItemDialog(
     var price by remember { mutableStateOf("") }
     var gst by remember { mutableStateOf("18") }
     var saveToCatalog by remember { mutableStateOf(false) }
+    var showCatalog by remember { mutableStateOf(false) }
     var discount by remember { mutableStateOf("") }
     var percent by remember { mutableStateOf(false) }
     val q = qty.trim().toBigDecimalOrNull()?.takeIf { it.signum() > 0 }
@@ -436,20 +439,39 @@ private fun ItemDialog(
     // Typing a name that already exists in the catalog makes "save to catalog" pointless.
     val inCatalog = catalog.any { it.name.equals(name.trim(), ignoreCase = true) }
 
+    if (showCatalog) SearchPickerDialog(
+        title = "Saved items",
+        searchHint = "Search by name or HSN",
+        items = catalog.map {
+            val rate = java.math.BigDecimal(it.gstRateBp).movePointLeft(2).stripTrailingZeros().toPlainString()
+            PickerItem(
+                it.id.toString(), it.name,
+                subtitle = (if (it.hsnSac.isNotBlank()) "HSN ${it.hsnSac} · " else "") + "GST $rate%",
+                trailing = formatPaise(it.unitPricePaise),
+            )
+        },
+        onDismiss = { showCatalog = false },
+        onPick = { picked ->
+            catalog.firstOrNull { it.id.toString() == picked.id }?.let { c ->
+                name = c.name; hsn = c.hsnSac
+                price = java.math.BigDecimal(c.unitPricePaise).movePointLeft(2).stripTrailingZeros().toPlainString()
+                gst = java.math.BigDecimal(c.gstRateBp).movePointLeft(2).stripTrailingZeros().toPlainString()
+            }
+            showCatalog = false
+        },
+    )
+
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Add item") },
         text = {
             FormColumn(Modifier.verticalScroll(rememberScrollState())) {
                 if (catalog.isNotEmpty()) {
-                    Text("From catalog", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.billZiri.textSecondary)
-                    catalog.forEach { c ->
-                        TextButton({
-                            name = c.name; hsn = c.hsnSac
-                            price = java.math.BigDecimal(c.unitPricePaise).movePointLeft(2).stripTrailingZeros().toPlainString()
-                            gst = java.math.BigDecimal(c.gstRateBp).movePointLeft(2).stripTrailingZeros().toPlainString()
-                        }) { Text("${c.name} · ${formatPaise(c.unitPricePaise)}") }
-                    }
+                    PickerField(
+                        "Saved items", "Choose from ${catalog.size} saved",
+                        { showCatalog = true }, Modifier.fillMaxWidth(),
+                        icon = androidx.compose.material.icons.Icons.Default.Search,
+                    )
                     Text("Or enter manually", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.billZiri.textSecondary)
                 }
                 FormField(name, { name = it }, "Name *", capitalization = KeyboardCapitalization.Sentences)
